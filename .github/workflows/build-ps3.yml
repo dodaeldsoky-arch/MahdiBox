@@ -1,0 +1,37 @@
+name: Build MahdiBox PS3 PKG
+
+on:
+  push:
+    branches: [ "dev-mahdibox" ]
+  workflow_dispatch:
+
+jobs:
+  build-ps3:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git curl wget zip unzip python2.7 libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev libelf-dev
+
+      - name: Prepare working directory
+        run: mkdir -p /tmp/ps3-build
+
+      - name: Run Autobuild for PS3
+        run: |
+          chmod +x Autobuild.sh configure.ps3
+          ./Autobuild.sh -t ps3 -j $(nproc) -w /tmp/ps3-build -v 1.0.0
+
+      - name: Upload PS3 PKG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MahdiBox-PS3-PKG
+          path: |
+            build.ps3/*.pkg
+            build.ps3/*.self
